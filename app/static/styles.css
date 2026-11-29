@@ -11,3 +11,8 @@ button { font: inherit; background: var(--accent); color: #fff; border: 0; borde
 .list li { background: var(--card); border: 1px solid #e6e0ee; border-radius: 8px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
 .inline { margin-left: auto; }
 .muted { color: var(--muted); }
+.weather { border-color: #b9d3ec; background: #eef5fb; }
+.error { color: #a3231f; background: #fbeeee; border: 1px solid #efc9c6; border-radius: 8px; padding: 10px 12px; }
+.board { width: 100%; border-collapse: collapse; }
+.board th, .board td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e6e0ee; vertical-align: top; }
+.board th { color: var(--muted); font-size: 0.9em; text-transform: uppercase; letter-spacing: 0.04em; }
