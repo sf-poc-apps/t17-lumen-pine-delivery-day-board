@@ -7,7 +7,8 @@ A shared, server-rendered board of planned candle deliveries for the (fictional)
 - Add a delivery (date, area, optional note) with server-side validation: the date must be a valid ISO `YYYY-MM-DD`, the area is required (max 100 chars), the note is optional (max 500 chars).
 - The board lists deliveries in ascending date order (earliest first, `created_at` as tie-breaker), with an empty-state message.
 - Delete any delivery with a one-click Delete button.
-- Weather banner: the current Hong Kong Observatory station temperature and humidity, read server-side from the HKO open data API, cached in memory for 5 minutes. If the service is slow, down or returns unexpected data, the banner shows "Weather unavailable right now" and the board keeps working.
+- Weather banner: the current Hong Kong Observatory station temperature and humidity with the HKO observation time (Hong Kong local `HH:MM`), read server-side from the HKO open data API, cached in memory for 5 minutes. If the service is slow, down or returns unexpected data, the banner shows "Weather unavailable right now" and the board keeps working; if only the observation time is missing, the temperature and humidity are shown without it.
+- Every page shows the footer line "Built by the software factory POC".
 - The Software Factory POC banner is shown on every page.
 
 ## Endpoints

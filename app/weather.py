@@ -6,6 +6,7 @@ a friendly "Weather unavailable" message.
 """
 from __future__ import annotations
 
+import datetime as dt
 import time
 
 import httpx
@@ -19,13 +20,32 @@ _cache_value: dict | None = None
 _cache_time: float = 0.0
 
 
+def _parse_record_time(raw) -> str:
+    """Parse an ISO 8601 recordTime into a Hong Kong local HH:MM string.
+
+    Returns "" when the value is missing or unparseable.
+    """
+    if not isinstance(raw, str) or not raw:
+        return ""
+    try:
+        moment = dt.datetime.fromisoformat(raw)
+    except ValueError:
+        return ""
+    hong_kong = dt.timezone(dt.timedelta(hours=8))
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=hong_kong)
+    return moment.astimezone(hong_kong).strftime("%H:%M")
+
+
 def parse_weather(payload: dict) -> dict | None:
-    """Return {temp, humidity} from an HKO rhrread payload, or None."""
+    """Return {temp, humidity, observed_at} from an HKO rhrread payload, or None."""
     try:
         temp = None
+        observed_at = ""
         for entry in payload["temperature"]["data"]:
             if entry.get("place") == HKO_STATION:
                 temp = entry["value"]
+                observed_at = _parse_record_time(entry.get("recordTime"))
                 break
         humidity = payload["humidity"]["data"][0]["value"]
         if temp is None or humidity is None:
@@ -34,7 +54,7 @@ def parse_weather(payload: dict) -> dict | None:
         humidity = float(humidity)
     except (KeyError, IndexError, TypeError, ValueError):
         return None
-    return {"temp": temp, "humidity": humidity}
+    return {"temp": temp, "humidity": humidity, "observed_at": observed_at}
 
 
 def fetch_weather() -> dict | None:

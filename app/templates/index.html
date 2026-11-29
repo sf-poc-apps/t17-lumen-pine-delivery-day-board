@@ -5,7 +5,7 @@
 
 <div class="card weather">
   {% if weather %}
-  <strong>Hong Kong now: {{ "%.1f"|format(weather.temp) }} °C, humidity {{ "%.0f"|format(weather.humidity) }}%</strong>
+  <strong>Hong Kong now: {{ "%.1f"|format(weather.temp) }} °C{% if weather.observed_at %} (as of {{ weather.observed_at }}){% endif %}, humidity {{ "%.0f"|format(weather.humidity) }}%</strong>
   {% else %}
   <span class="muted">Weather unavailable right now.</span>
   {% endif %}
@@ -43,4 +43,6 @@
     {% endfor %}
   </tbody>
 </table>
+
+<footer class="muted">Built by the software factory POC</footer>
 {% endblock %}

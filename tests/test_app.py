@@ -94,12 +94,28 @@ def test_empty_state_message(client):
 
 
 def test_weather_success_shown(client, monkeypatch):
-    monkeypatch.setattr(weather, "fetch_weather", lambda: {"temp": 28.5, "humidity": 80})
+    monkeypatch.setattr(weather, "fetch_weather", lambda: {"temp": 28.5, "humidity": 80, "observed_at": "14:40"})
     weather.clear_cache()
     page = client.get("/").text
     assert "28.5 °C" in page
     assert "humidity 80%" in page
+    assert "(as of 14:40)" in page
     assert "Weather unavailable" not in page
+
+
+def test_weather_without_time_still_shown(client, monkeypatch):
+    monkeypatch.setattr(weather, "fetch_weather", lambda: {"temp": 28.5, "humidity": 80, "observed_at": ""})
+    weather.clear_cache()
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "28.5 °C" in r.text
+    assert "humidity 80%" in r.text
+    assert "as of" not in r.text
+
+
+def test_footer_present(client):
+    page = client.get("/").text
+    assert "Built by the software factory POC" in page
 
 
 def test_weather_failure_shows_fallback(client, monkeypatch):
@@ -118,7 +134,7 @@ def test_weather_cached_no_second_call(client, monkeypatch):
 
     def fake_fetch():
         calls["n"] += 1
-        return {"temp": 30.0, "humidity": 70}
+        return {"temp": 30.0, "humidity": 70, "observed_at": "12:00"}
 
     monkeypatch.setattr(weather, "fetch_weather", fake_fetch)
     weather.clear_cache()

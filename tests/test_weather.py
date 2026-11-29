@@ -16,7 +16,7 @@ SAMPLE = {
         "place": "Hong Kong Observatory",
         "data": [
             {"place": "King's Park", "value": 27.9, "unit": "C"},
-            {"place": "Hong Kong Observatory", "value": 28.5, "unit": "C"},
+            {"place": "Hong Kong Observatory", "value": 28.5, "unit": "C", "recordTime": "2024-05-01T14:40:00+08:00"},
         ],
     },
     "humidity": {"data": [{"unit": "percent", "value": 80, "recordTime": "2026-11-29T10:00:00+08:00"}]},
@@ -25,7 +25,32 @@ SAMPLE = {
 
 def test_parse_weather_picks_hko_station():
     result = weather.parse_weather(SAMPLE)
-    assert result == {"temp": 28.5, "humidity": 80}
+    assert result == {"temp": 28.5, "humidity": 80, "observed_at": "14:40"}
+
+
+def test_parse_weather_without_record_time():
+    payload = {
+        "temperature": {"data": [{"place": "Hong Kong Observatory", "value": 28.5}]},
+        "humidity": {"data": [{"value": 80}]},
+    }
+    assert weather.parse_weather(payload) == {"temp": 28.5, "humidity": 80, "observed_at": ""}
+
+
+def test_parse_weather_invalid_record_time():
+    for bad in ("not-a-date", 12345, None, ""):
+        payload = {
+            "temperature": {"data": [{"place": "Hong Kong Observatory", "value": 28.5, "recordTime": bad}]},
+            "humidity": {"data": [{"value": 80}]},
+        }
+        assert weather.parse_weather(payload) == {"temp": 28.5, "humidity": 80, "observed_at": ""}
+
+
+def test_parse_weather_record_time_converted_to_hk_time():
+    payload = {
+        "temperature": {"data": [{"place": "Hong Kong Observatory", "value": 28.5, "recordTime": "2024-05-01T06:40:00Z"}]},
+        "humidity": {"data": [{"value": 80}]},
+    }
+    assert weather.parse_weather(payload)["observed_at"] == "14:40"
 
 
 def test_parse_weather_without_hko_station():
@@ -57,7 +82,7 @@ def test_fetch_weather_parses_response(monkeypatch):
 
     monkeypatch.setattr(weather.httpx, "get", fake_get)
     result = weather.get_weather(force=True)
-    assert result == {"temp": 28.5, "humidity": 80}
+    assert result == {"temp": 28.5, "humidity": 80, "observed_at": "14:40"}
     assert captured["url"] == weather.HKO_URL
     assert captured["timeout"] == 3.0
 
@@ -97,11 +122,11 @@ def test_cache_window(monkeypatch, monkeypatch_cache=None):
 
     def fake_fetch():
         calls["n"] += 1
-        return {"temp": 1.0, "humidity": 2}
+        return {"temp": 1.0, "humidity": 2, "observed_at": "09:30"}
 
     monkeypatch.setattr(weather, "fetch_weather", fake_fetch)
     weather.clear_cache()
-    assert weather.get_weather() == {"temp": 1.0, "humidity": 2}
+    assert weather.get_weather() == {"temp": 1.0, "humidity": 2, "observed_at": "09:30"}
     assert weather.get_weather() is not None
     assert calls["n"] == 1
     # after the cache expires a new call is made
